@@ -1,57 +1,53 @@
 package com.example.crudApp.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import com.example.crudApp.model.Student;
+import com.example.crudApp.repo.StudentRepository;
 
-@Component
+@Service
 public class StudentService {
 
-    private List<Student> students = new ArrayList<>();
-
-    private long idCounter = 1;
+    @Autowired
+    private StudentRepository studentRepository;
 
     // CREATE STUDENT
     public Student addStudent(Student student) {
-        student.setId(idCounter++);
-        students.add(student);
-        return student;
+        return studentRepository.save(student);
     }
 
     // GET ALL STUDENTS
     public List<Student> getAllStudents() {
-        return students;
+        return studentRepository.findAll();
     }
 
     // GET STUDENT BY ID
     public Student getStudentById(Long id) {
-        for (Student student : students) {
-            if (student.getId().equals(id)) {
-                return student;
-            }
-        }
-        return null;
+        return studentRepository.findById(id).orElse(null);
     }
 
     // UPDATE STUDENT
     public Student updateStudent(Long id, Student updatedStudent) {
-        for (Student student : students) {
-            if (student.getId().equals(id)) {
-                student.setName(updatedStudent.getName());
-                student.setEmail(updatedStudent.getEmail());
-                return student;
-            }
+        Student existingStudent = studentRepository.findById(id).orElse(null);
+
+        if (existingStudent != null) {
+            existingStudent.setName(updatedStudent.getName());
+            existingStudent.setEmail(updatedStudent.getEmail());
+            return studentRepository.save(existingStudent);
         }
+
         return null;
     }
 
     // DELETE STUDENT
     public boolean deleteStudent(Long id) {
-        return students.removeIf(
-            student -> student.getId().equals(id)
-        );
+        if (studentRepository.existsById(id)) {
+            studentRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }
